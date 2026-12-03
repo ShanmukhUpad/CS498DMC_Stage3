@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eurovision 2018 tweets</title>
+  <meta name="description" content="Ask questions of the tweets sent during Eurovision 2018 and read the answers from MongoDB.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the questions</a>
+
+  <header class="band">
+    <div class="wrap band__inner">
+      <div>
+        <p class="band__title"><a href="/">Eurovision 2018 tweets</a></p>
+        <p class="band__lede">Pick a question, press Run, and the answer comes straight from the team's MongoDB database.</p>
+      </div>
+      <p class="band__status" id="status" role="status">Checking the database</p>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <nav class="picker" aria-label="Questions">
+      <ul id="picker"></ul>
+    </nav>
+
+    <section class="ask" aria-labelledby="question">
+      <h1 id="question">Questions about the Eurovision 2018 tweets</h1>
+      <p class="ask__how" id="how-short">This page needs JavaScript. Start the server with <code>python app.py</code> and reload.</p>
+
+      <form class="ask__form" id="form" hidden>
+        <div id="fields"></div>
+        <button class="run" id="run" type="submit">Run</button>
+        <small class="hint" id="hint"></small>
+      </form>
+    </section>
+
+    <section class="answer" id="answer" aria-live="polite" aria-busy="false"></section>
+
+    <details class="pipeline" id="pipeline" hidden>
+      <summary>How this query runs in MongoDB</summary>
+      <p id="pipeline-note"></p>
+      <pre tabindex="0" hidden><code id="pipeline-code"></code></pre>
+    </details>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

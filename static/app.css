@@ -1,0 +1,243 @@
+/* Eurovision 2018 tweets: Lisbon azulejo blue on porcelain, results set like the scoreboard. */
+
+:root {
+  --cobalt: #1d3f9a;
+  --cobalt-deep: #142d70;
+  --sky: #6f93d8;
+  --tile: #dfe8f7;
+  --porcelain: #f5f8fd;
+  --paper: #ffffff;
+  --ink: #0f1b3d;
+  --muted: #56627f;
+  --gold: #e7b323;
+  --gold-ink: #3d2c00;
+  --slate: #a9b3c9;
+  --error: #a3261b;
+
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --code: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.25rem;
+  --step-2: 1.625rem;
+  --step-3: 2.25rem;
+  --step-4: 3rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  --radius: 6px;
+  --tile-size: 32px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body {
+  margin: 0;
+  background: var(--porcelain);
+  color: var(--ink);
+  font: 400 var(--step-0)/1.55 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+code { font-family: var(--code); font-size: 0.9em; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.wrap { width: 100%; max-width: 1120px; margin-inline: auto; padding-inline: var(--space-6); }
+
+.skip { position: absolute; left: var(--space-4); top: -100px; z-index: 10; padding: var(--space-2) var(--space-4); background: var(--ink); color: var(--paper); }
+.skip:focus-visible { top: var(--space-4); }
+
+/* The header and its row of azulejo tiles */
+.band { background: var(--paper); }
+.band__inner { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4) var(--space-6); padding-block: var(--space-6) var(--space-5); }
+.band__title { font: 700 var(--step-3)/1 var(--display); letter-spacing: -0.02em; }
+.band__title a { color: var(--cobalt); text-decoration: none; }
+.band__title a:hover { color: var(--cobalt-deep); }
+.band__lede { max-width: 52ch; margin-top: var(--space-2); color: var(--muted); }
+.band__status { max-width: 32ch; color: var(--muted); font-size: var(--step--1); text-align: right; }
+.band__status strong { color: var(--ink); }
+.band__status.is-error { color: var(--error); }
+.band__status.is-error strong { color: var(--error); }
+
+.band::after {
+  content: "";
+  display: block;
+  height: var(--tile-size);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 50% 50%, transparent 0 5px, var(--cobalt) 6px 7px, transparent 8px),
+    radial-gradient(circle at 0 0, var(--cobalt) 0 9px, transparent 10px),
+    radial-gradient(circle at 100% 0, var(--cobalt) 0 9px, transparent 10px),
+    radial-gradient(circle at 0 100%, var(--cobalt) 0 9px, transparent 10px),
+    radial-gradient(circle at 100% 100%, var(--cobalt) 0 9px, transparent 10px),
+    linear-gradient(var(--tile), var(--tile));
+  background-size: var(--tile-size) var(--tile-size);
+  border-block: 2px solid var(--cobalt);
+}
+
+main { padding-block: var(--space-6) var(--space-8); }
+
+/* Question picker */
+.picker ul { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.picker a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 2px solid var(--tile);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 var(--step--1)/1.2 var(--display);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+.picker a:hover { border-color: var(--sky); }
+.picker a:active { background: var(--tile); }
+.picker a[aria-current="page"] { border-color: var(--cobalt); background: var(--cobalt); color: var(--paper); }
+
+/* The question and its Run button */
+.ask { margin-top: var(--space-7); }
+.ask h1 { max-width: 24ch; font: 700 var(--step-4)/1.05 var(--display); letter-spacing: -0.025em; text-wrap: balance; }
+.ask__how { max-width: 62ch; margin-top: var(--space-3); color: var(--muted); }
+.ask__form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4); margin-top: var(--space-5); }
+#fields:empty { display: none; }
+.field { display: grid; gap: var(--space-1); }
+.field label { font-weight: 700; font-size: var(--step--1); }
+.field input {
+  width: 18rem;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border: 2px solid var(--slate);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.field input:hover { border-color: var(--sky); }
+.field input:focus-visible { border-color: var(--cobalt); outline-offset: 0; }
+.hint { flex-basis: 100%; margin-top: calc(-1 * var(--space-2)); color: var(--muted); font-size: var(--step--1); }
+.hint:empty { display: none; }
+
+.run {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--cobalt);
+  color: var(--paper);
+  font: 700 var(--step-0)/1 var(--display);
+  cursor: pointer;
+  transition: background-color 150ms ease-out, transform 80ms ease-out;
+}
+.run:hover { background: var(--cobalt-deep); }
+.run:active { transform: translateY(1px); }
+.run:disabled { opacity: 0.6; cursor: progress; transform: none; }
+.spinner { width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+/* The answer area */
+.answer { margin-top: var(--space-7); }
+.answer__line { max-width: 40ch; font: 500 var(--step-2)/1.25 var(--display); letter-spacing: -0.01em; }
+.answer__meta { margin-top: var(--space-2); color: var(--muted); font-size: var(--step--1); }
+.answer__body { margin-top: var(--space-5); }
+.message { max-width: 60ch; padding: var(--space-5); border: 1px solid var(--tile); border-radius: var(--radius); background: var(--paper); }
+.message h2 { font: 700 var(--step-1)/1.3 var(--display); }
+.message p { margin-top: var(--space-2); }
+.message--error { border-color: var(--error); }
+.message--error h2 { color: var(--error); }
+.message pre { margin: var(--space-3) 0 0; white-space: pre-wrap; font: var(--step--1)/1.5 var(--code); color: var(--muted); }
+
+/* Scoreboard: one row per country, user or hashtag, bar length is the count */
+.board { margin: var(--space-5) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); }
+.board li {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 20rem) minmax(0, 1fr) 6rem;
+  align-items: center;
+  min-height: 48px;
+  background: var(--paper);
+}
+.board__rank { display: grid; place-items: center; align-self: stretch; background: var(--tile); color: var(--cobalt); font: 700 var(--step-0)/1 var(--display); font-variant-numeric: tabular-nums; }
+.board__name { padding: 0 var(--space-4); overflow-wrap: anywhere; line-height: 1.25; }
+.board__name small { display: block; color: var(--muted); font-size: var(--step--1); }
+.board__bar { height: 12px; margin-right: var(--space-4); background: var(--tile); }
+.board__bar span { display: block; height: 100%; background: var(--sky); }
+.board__count { padding-right: var(--space-4); font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.board li.is-top .board__rank { background: var(--gold); color: var(--gold-ink); }
+.board li.is-top .board__bar span { background: var(--cobalt); }
+.board li.is-top .board__name { font-weight: 700; }
+
+/* Reply thread: tweets down a timeline, the chosen user's own tweets marked */
+.thread { margin: 0; padding: 0 0 0 var(--space-5); list-style: none; border-left: 2px solid var(--tile); }
+.thread li { position: relative; max-width: 68ch; padding: var(--space-3) 0 var(--space-4) var(--space-4); }
+.thread li::before { content: ""; position: absolute; left: calc(-1 * var(--space-5) - 7px); top: 18px; width: 12px; height: 12px; border: 2px solid var(--sky); border-radius: 50%; background: var(--porcelain); }
+.thread li.is-own::before { border-color: var(--cobalt); background: var(--cobalt); }
+.thread__who { font-weight: 700; }
+.thread__who span { color: var(--muted); font-weight: 400; }
+.thread li.is-own .thread__who span { color: var(--cobalt); }
+.thread__text { margin-top: var(--space-1); }
+.thread__when { margin-top: var(--space-1); color: var(--muted); font-size: var(--step--1); }
+
+/* Trios: three users who all replied to one another */
+.trios { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
+.trios li { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); padding: var(--space-3) var(--space-4); background: var(--paper); }
+.trios small { display: block; color: var(--muted); font-size: var(--step--1); }
+
+/* Engagement: each verified user's tweets split into four kinds */
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--step--1); }
+.legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.legend i { width: 14px; height: 14px; }
+.kind-simple { background: var(--cobalt); }
+.kind-reply { background: var(--sky); }
+.kind-retweet { background: var(--gold); }
+.kind-quote { background: var(--slate); }
+.shares { width: 100%; border-collapse: collapse; }
+.shares th { padding: var(--space-2) var(--space-3) var(--space-2) 0; border-bottom: 2px solid var(--ink); font-size: var(--step--1); text-align: left; white-space: nowrap; }
+.shares td { padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: 1px solid var(--tile); vertical-align: middle; }
+.shares .num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.shares td small { display: block; color: var(--muted); font-size: var(--step--1); }
+.split { display: flex; min-width: 10rem; height: 14px; background: var(--tile); }
+.split span { height: 100%; }
+.table-scroll { overflow-x: auto; }
+
+/* Loading: grey rows in the shape of the board */
+.loading li { background: var(--tile); }
+.loading li span { display: block; }
+
+/* How the query runs */
+.pipeline { max-width: 80ch; margin-top: var(--space-7); border-top: 2px solid var(--tile); }
+.pipeline summary { display: flex; align-items: center; min-height: 48px; color: var(--cobalt); font: 500 var(--step-0)/1.3 var(--display); cursor: pointer; }
+.pipeline summary:hover { color: var(--cobalt-deep); text-decoration: underline; }
+.pipeline p { max-width: 62ch; color: var(--muted); }
+.pipeline pre { max-height: 28rem; overflow: auto; margin: var(--space-4) 0 0; padding: var(--space-4) var(--space-5); background: var(--paper); border: 1px solid var(--tile); border-radius: var(--radius); font: var(--step--1)/1.5 var(--code); }
+
+@media (max-width: 720px) {
+  .wrap { padding-inline: var(--space-4); }
+  .band__title { font-size: var(--step-2); }
+  .band__status { text-align: left; }
+  .ask h1 { font-size: var(--step-3); }
+  .field, .field input { width: 100%; }
+  .board li { grid-template-columns: 2.5rem minmax(0, 1fr) 5rem; }
+  .board__bar { display: none; }
+  .trios li { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picker a, .run { transition: none; }
+  .spinner { animation-duration: 2.4s; }
+}
