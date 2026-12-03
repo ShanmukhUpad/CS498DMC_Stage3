@@ -34,6 +34,8 @@ python query1reply_thread.py
 python query2most_active_country.py
 python query3most_tweets.py
 python query4tweets_per_hashtag.py
+python query5mutual_reply_trios.py
+python query6verified_engagement.py
 ```
 
 ## Starting the frontend
