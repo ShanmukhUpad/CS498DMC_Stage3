@@ -4,44 +4,38 @@ const QUERIES = [
   {
     id: 'thread',
     title: 'Reply thread',
-    question: 'What did the conversation around a user’s tweets look like?',
-    how: 'Finds the user’s tweets, follows the replies down and the earlier tweets up with $graphLookup, and lists everything in the order it was posted.',
-    input: { name: 'screen_name', label: 'Screen name', value: 'blcklcfr', hint: 'Without the @. Capitals must match.' },
+    description: 'Finds the reply thread around a user’s tweets',
+    input: { name: 'screen_name', label: 'Screen name', value: 'blcklcfr', hint: 'Without the @, capitals must match' },
     draw: drawThread,
   },
   {
     id: 'countries',
     title: 'Most active country',
-    question: 'Which country were the most tweets sent from?',
-    how: 'Only tweets with a location have a country. Those are grouped by country and counted.',
-    draw: (data) => drawBoard(data, (r) => r.country, null, (r) => `${r.country} sent the most located tweets: ${fmt(r.tweetCount)}.`),
+    description: 'Finds the country that sent the most tweets',
+    draw: (data) => drawBoard(data, (r) => r.country, null, (r) => `${r.country} sent the most tweets, ${fmt(r.tweetCount)}`),
   },
   {
     id: 'users',
     title: 'Most active user',
-    question: 'Who posted the most tweets?',
-    how: 'Every tweet is grouped by the account that posted it and counted.',
-    draw: (data) => drawBoard(data, (r) => r.name, (r) => `@${r.screenName}`, (r) => `${r.name} (@${r.screenName}) posted the most: ${fmt(r.tweetCount)} tweets.`),
+    description: 'Finds the user who posted the most tweets',
+    draw: (data) => drawBoard(data, (r) => r.name, (r) => `@${r.screenName}`, (r) => `${r.name} posted the most, ${fmt(r.tweetCount)} tweets`),
   },
   {
     id: 'hashtags',
     title: 'Trending hashtags',
-    question: 'Which hashtags were used the most? The top 100.',
-    how: 'Each tweet’s hashtags are split out one by one, then grouped and counted. A tweet with three hashtags counts once for each.',
-    draw: (data) => drawBoard(data, (r) => `#${r._id}`, null, (r) => `#${r._id} was used the most, in ${fmt(r.tweetCount)} tweets.`),
+    description: 'Counts the tweets for each hashtag, top 100',
+    draw: (data) => drawBoard(data, (r) => `#${r._id}`, null, (r) => `#${r._id} was used the most, in ${fmt(r.tweetCount)} tweets`),
   },
   {
     id: 'trios',
     title: 'Reply trios',
-    question: 'Which three people all replied to one another?',
-    how: 'Each reply is matched to the tweet it answered to see who replied to whom. Pairs that replied both ways are kept, then groups of three are found.',
+    description: 'Finds groups of three users who all replied to each other',
     draw: drawTrios,
   },
   {
     id: 'engagement',
     title: 'Verified accounts',
-    question: 'How do verified accounts tweet: their own posts, replies, retweets or quotes?',
-    how: 'Each verified account’s tweets are counted by kind, and each count is shown as a share of the account’s total.',
+    description: 'Shows the percentage of each tweet type for every verified user',
     draw: drawShares,
   },
 ];
@@ -64,12 +58,10 @@ function el(tag, attrs = {}, ...children) {
 // Status line in the header
 fetch('/api/status')
   .then((res) => res.json().then((body) => (res.ok ? body : Promise.reject(body))))
-  .then((body) => {
-    $('status').replaceChildren('Connected to ', el('strong', {}, body.database), `, ${fmt(body.tweets)} tweets loaded.`);
-  })
+  .then((body) => { $('status').textContent = `${fmt(body.tweets)} tweets loaded`; })
   .catch(() => {
     $('status').classList.add('is-error');
-    $('status').replaceChildren(el('strong', {}, 'Can’t reach the database.'), ' Check MONGO_URI in .env and restart python app.py.');
+    $('status').textContent = 'Can’t reach the database';
   });
 
 // Question picker
@@ -90,8 +82,7 @@ function choose(id, value) {
     else link.removeAttribute('aria-current');
   }
   document.title = `${current.title}, Eurovision 2018 tweets`;
-  $('question').textContent = current.question;
-  $('how-short').textContent = current.how;
+  $('question').textContent = current.description;
 
   const input = current.input;
   $('fields').replaceChildren(...(input ? [el('div', { class: 'field' },
@@ -102,7 +93,7 @@ function choose(id, value) {
 
   const last = saved.get(current.id);
   if (last) show(last);
-  else idle();
+  else note('Press Run to see the answer');
 }
 
 $('form').addEventListener('submit', (e) => {
@@ -118,13 +109,11 @@ async function run() {
   params.delete('q');
 
   busy(true);
-  loading();
-  const started = performance.now();
+  note('Asking the database…');
   try {
     const res = await fetch(`/api/${query.id}?${params}`);
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || `The server answered ${res.status}.`);
-    data.seconds = (performance.now() - started) / 1000;
+    if (!res.ok) throw new Error(data.error || `The server answered ${res.status}`);
     data.asked = params.get('screen_name');
     saved.set(query.id, data);
     if (current === query) show(data);
@@ -138,119 +127,83 @@ async function run() {
 function busy(on) {
   $('run').disabled = on;
   $('answer').setAttribute('aria-busy', String(on));
-  $('run').replaceChildren(...(on ? [el('span', { class: 'spinner', 'aria-hidden': 'true' }), 'Running'] : ['Run']));
+  $('run').textContent = on ? 'Running…' : 'Run';
 }
 
-function pipeline(steps) {
-  const pre = $('pipeline-code').parentElement;
-  pre.hidden = !steps;
-  $('pipeline-code').textContent = steps ? JSON.stringify(steps, null, 2) : '';
-  $('pipeline-note').textContent = steps
-    ? 'The aggregation pipeline the server sent for this answer, stage by stage.'
-    : 'Run the question to see the exact pipeline sent to MongoDB.';
-}
-
-function idle() {
-  pipeline(null);
-  $('answer').replaceChildren(el('div', { class: 'message' },
-    el('h2', {}, 'Press Run to get the answer'),
-    el('p', {}, 'Big questions read every tweet in the database, so they can take a minute.')));
-}
-
-function loading() {
-  $('answer').replaceChildren(el('p', { class: 'answer__meta' }, 'Asking the database…'),
-    el('ul', { class: 'board loading answer__body', 'aria-hidden': 'true' },
-      [1, 2, 3, 4, 5].map(() => el('li', {}, el('span', {})))));
+// One quiet line in the answer area
+function note(text) {
+  $('answer').replaceChildren(el('p', { class: 'answer__meta' }, text));
 }
 
 function failed(message) {
-  pipeline(null);
-  $('answer').replaceChildren(el('div', { class: 'message message--error', role: 'alert' },
-    el('h2', {}, 'The question didn’t finish'),
-    el('p', {}, 'If this mentions a connection or timeout, check MONGO_URI in .env and that your IP address is allowed in Atlas, then press Run again.'),
-    el('pre', {}, message)));
+  $('answer').replaceChildren(
+    el('p', { class: 'answer__line answer__error', role: 'alert' }, 'The question didn’t finish'),
+    el('p', { class: 'answer__meta' }, message));
 }
 
 function show(data) {
-  pipeline(data.pipeline);
   if (!data.rows.length) {
-    $('answer').replaceChildren(el('div', { class: 'message' },
-      el('h2', {}, data.asked ? `No tweets from @${data.asked}` : 'Nothing found'),
-      el('p', {}, data.asked
-        ? 'Screen names have to match exactly, capitals included. Check the spelling and press Run again.'
-        : 'The question ran but found nothing. Check that loader.py has loaded the tweets.')));
+    $('answer').replaceChildren(
+      el('p', { class: 'answer__line' }, data.asked ? `No tweets from @${data.asked}` : 'Nothing found'),
+      el('p', { class: 'answer__meta' }, data.asked ? 'Check the spelling and capitals, then press Run again' : 'The database has no tweets for this question'));
     return;
   }
-  const meta = el('p', { class: 'answer__meta' },
-    `${fmt(data.rows.length)} ${data.rows.length === 1 ? 'row' : 'rows'}, answered in ${data.seconds.toFixed(1)} s.`);
-  $('answer').replaceChildren(...current.draw(data, meta).filter(Boolean));
+  $('answer').replaceChildren(...current.draw(data).filter(Boolean));
 }
 
-// Countries, users and hashtags: the scoreboard, winner first in gold
+// Countries, users and hashtags: ranked rows, bar length is the count
 function drawBoard(data, name, sub, sentence) {
-  const top = data.rows[0];
-  const max = top.tweetCount;
+  const max = data.rows[0].tweetCount;
   return [
-    el('p', { class: 'answer__line' }, sentence(top)),
-    data.rows.length > 1 ? el('p', { class: 'answer__meta' }, `Showing the top ${fmt(data.rows.length)}.`) : null,
-    el('ol', { class: 'board answer__body' }, data.rows.map((r, i) =>
-      el('li', { class: i === 0 ? 'is-top' : null },
+    el('p', { class: 'answer__line' }, sentence(data.rows[0])),
+    data.rows.length > 1 && el('ol', { class: 'board answer__body' }, data.rows.map((r, i) =>
+      el('li', {},
         el('span', { class: 'board__rank' }, i + 1),
         el('span', { class: 'board__name' }, name(r), sub ? el('small', {}, sub(r)) : null),
-        el('span', { class: 'board__bar', 'aria-hidden': 'true' },
-          el('span', { style: `width: ${Math.max(1, (r.tweetCount / max) * 100)}%` })),
+        el('span', { class: 'board__track', 'aria-hidden': 'true' },
+          el('span', { class: 'board__bar', style: `width: ${Math.max(1, (r.tweetCount / max) * 100)}%` })),
         el('span', { class: 'board__count' }, fmt(r.tweetCount))))),
   ];
 }
 
 // Reply thread: every tweet in posting order, the asked-about user's own marked
-function drawThread(data, meta) {
-  const when = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'UTC' });
+function drawThread(data) {
+  const when = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
   const own = data.rows.filter((r) => r.screenName === data.asked).length;
   return [
-    el('p', { class: 'answer__line' }, `${fmt(data.rows.length)} tweets in the conversation, ${fmt(own)} of them from @${data.asked}.`),
-    meta,
+    el('p', { class: 'answer__line' }, `${fmt(data.rows.length)} tweets in the conversation, ${fmt(own)} from @${data.asked}`),
     el('ol', { class: 'thread answer__body' }, data.rows.map((r) =>
       el('li', { class: r.screenName === data.asked ? 'is-own' : null },
         el('p', { class: 'thread__who' }, r.name, ' ', el('span', {}, `@${r.screenName}`)),
-        el('p', { class: 'thread__text' }, r.text),
+        el('p', {}, r.text),
         el('p', { class: 'thread__when' },
-          el('time', { datetime: new Date(r.createdAt).toISOString() }, `${when.format(new Date(r.createdAt))} UTC`),
-          r.inReplyToId ? `, a reply to tweet ${r.inReplyToId}` : ', starts the thread',
-          `. Tweet ${r.id}.`)))),
+          el('time', { datetime: new Date(r.createdAt).toISOString() }, `${when.format(new Date(r.createdAt))} UTC`))))),
   ];
 }
 
 // Trios: three people per row
-function drawTrios(data, meta) {
+function drawTrios(data) {
   return [
-    el('p', { class: 'answer__line' }, `${fmt(data.rows.length)} ${data.rows.length === 1 ? 'group of three' : 'groups of three'} all replied to one another.`),
-    el('p', { class: 'answer__meta' }, `${fmt(data.mutualPairs)} pairs of people replied to each other in both directions.`),
+    el('p', { class: 'answer__line' }, `${fmt(data.rows.length)} ${data.rows.length === 1 ? 'group of three' : 'groups of three'} all replied to one another`),
     el('ul', { class: 'trios answer__body' }, data.rows.map((r) =>
       el('li', {}, r.map((u) => el('span', {}, u.name, el('small', {}, `@${u.screenName}`)))))),
   ];
 }
 
-// Engagement: one split bar per verified account, with the numbers beside it
-function drawShares(data, meta) {
+// Verified accounts: one row each with the percentage of each tweet type
+function drawShares(data) {
   const kinds = [['simple', 'Own posts'], ['reply', 'Replies'], ['retweet', 'Retweets'], ['quote', 'Quotes']];
   return [
-    el('p', { class: 'answer__line' }, `How ${fmt(data.rows.length)} verified accounts split their tweets.`),
-    meta,
-    el('ul', { class: 'legend answer__body' }, kinds.map(([k, label]) =>
-      el('li', {}, el('i', { class: `kind-${k}`, 'aria-hidden': 'true' }), label))),
-    el('div', { class: 'table-scroll', tabindex: '0', role: 'region', 'aria-label': 'Verified accounts' },
+    el('p', { class: 'answer__line' }, `How ${fmt(data.rows.length)} verified accounts split their tweets`),
+    el('div', { class: 'table-scroll answer__body', tabindex: '0', role: 'region', 'aria-label': 'Verified accounts' },
       el('table', { class: 'shares' },
         el('thead', {}, el('tr', {},
           el('th', { scope: 'col' }, 'Account'),
           el('th', { scope: 'col', class: 'num' }, 'Tweets'),
-          el('th', { scope: 'col' }, 'Split'),
           kinds.map(([, label]) => el('th', { scope: 'col', class: 'num' }, `${label} %`)))),
         el('tbody', {}, data.rows.map((r) => el('tr', {},
           el('td', {}, r.name, el('small', {}, `@${r.screenName}`)),
           el('td', { class: 'num' }, fmt(r.total)),
-          el('td', {}, el('span', { class: 'split', 'aria-hidden': 'true' },
-            kinds.map(([k]) => el('span', { class: `kind-${k}`, style: `width: ${r[k]}%` })))),
           kinds.map(([k]) => el('td', { class: 'num' }, r[k].toFixed(1)))))))),
   ];
 }
