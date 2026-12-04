@@ -12,18 +12,15 @@ tweets = client["twitter"]["tweets"]
 
 
 def run():
-    # Count tweets per country
-    counts = {}
-    for tweet in tweets.find({"country": {"$ne": None}}, {"country": 1}):
-        counts[tweet["country"]] = counts.get(tweet["country"], 0) + 1
-
-    # Country with the highest count
-    best = None
-    for country in counts:
-        if best is None or counts[country] > counts[best]:
-            best = country
-
-    return [{"country": best, "tweetCount": counts[best]}]
+    # Count tweets per country code, name each country by its most used name, keep the top one
+    return list(tweets.aggregate([
+        {"$match": {"countryCode": {"$nin": [None, ""]}}},
+        {"$group": {"_id": {"code": "$countryCode", "name": "$country"}, "tweetCount": {"$sum": 1}}},
+        {"$sort": {"tweetCount": -1}},
+        {"$group": {"_id": "$_id.code", "country": {"$first": "$_id.name"}, "tweetCount": {"$sum": "$tweetCount"}}},
+        {"$sort": {"tweetCount": -1}},
+        {"$limit": 1},
+    ]))
 
 
 if __name__ == "__main__":
@@ -38,4 +35,4 @@ if __name__ == "__main__":
 # Output:
 # Most active country:
 # Country: United Kingdom
-# Tweet count: 9678
+# Tweet count: 9861
