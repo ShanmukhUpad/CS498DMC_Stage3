@@ -1,4 +1,4 @@
-# 1) Reply thread of blcklcfr
+# 1. Reply thread of blcklcfr
 
 import os
 from dotenv import load_dotenv
@@ -12,31 +12,33 @@ tweets = client["twitter"]["tweets"]
 
 
 def run(screen_name="blcklcfr"):
-    # The user's own tweets (screen name index)
+    # The user's tweets
     roots = list(tweets.find({"user.screenName": screen_name}))
     thread = {root["_id"]: root for root in roots}
 
-    for root in roots:
-        # Walk down the thread: replies, then replies to those (inReplyToId index)
-        frontier = {root["_id"]}
-        while frontier:
-            replies = list(tweets.find({"inReplyToId": {"$in": list(frontier)}}))
-            for reply in replies:
+    # Replies to the user's tweets, then replies to those, skipping tweets already found
+    frontier = set(thread)
+    while frontier:
+        replies = list(tweets.find({"inReplyToId": {"$in": list(frontier)}}))
+        frontier = set()
+        for reply in replies:
+            if reply["_id"] not in thread:
                 thread[reply["_id"]] = reply
-            frontier = {reply["_id"] for reply in replies}
+                frontier.add(reply["_id"])
 
-        # Walk up so the thread starts at the tweet the user replied to
+    # Tweets the user replied to, stopping at tweets already found
+    for root in roots:
         parent = root
-        while parent["inReplyToId"] is not None:
+        while parent["inReplyToId"] is not None and parent["inReplyToId"] not in thread:
             parent = tweets.find_one({"_id": parent["inReplyToId"]})
             if parent is None:
                 break
             thread[parent["_id"]] = parent
 
-    # Union drops duplicates (keyed by id), then oldest first
+    # Sort oldest first
     ordered = sorted(thread.values(), key=lambda tweet: tweet["createdAt"])
 
-    # Ids as strings (too big for JavaScript numbers)
+    # Ids as strings for the frontend
     return [{
         "text": tweet["text"],
         "createdAt": tweet["createdAt"],
@@ -53,13 +55,13 @@ if __name__ == "__main__":
         print("Thread for blcklcfr:", len(ordered), "tweets")
         for tweet in ordered:
             print("Time:", tweet["createdAt"], "| Id:", tweet["id"], "| In reply to:", tweet["inReplyToId"])
-            print("User:", tweet["name"], "(@" + tweet["screenName"] + ")")
+            print("User:", tweet["name"], "@" + tweet["screenName"])
             print("Tweet:", tweet["text"])
             print()
     finally:
         client.close()
 
-# Output (first tweet; all 31 are blcklcfr replying to their own previous tweet):
+# Output, first tweet shown:
 # Thread for blcklcfr: 31 tweets
 # Time: 2018-05-12 14:00:06 | Id: 995302601720848386 | In reply to: None
-# User: -ˏ`луна´ˎ- (@blcklcfr)
+# User: -ˏ`луна´ˎ- @blcklcfr

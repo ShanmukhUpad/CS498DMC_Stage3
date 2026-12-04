@@ -1,4 +1,4 @@
-# 5) Which three users all replied to each other?
+# 5. Which three users all replied to each other?
 
 import os
 from dotenv import load_dotenv
@@ -56,12 +56,12 @@ if __name__ == "__main__":
         trios, mutual_pairs = run()
         print("Mutual reply trios:", len(trios))
         for trio in trios:
-            print(" | ".join(user["name"] + " (@" + user["screenName"] + ")" for user in trio))
+            print(" | ".join(user["name"] + " @" + user["screenName"] for user in trio))
     finally:
         client.close()
 
 # Output:
 # Mutual reply trios: 3
-# Iva Vistica (@IvaVistica) | ησα (@noastyles22) | Rambo🤑 (@Rambojan0)
-# Neil Briscoe (@neilmbriscoe) | Andrew (@CrackedW_Screen) | Alan Taylor-Jones (@alantaylorjones)
-# Kohli (@Kohlberger49) | ᴘᴏꜱɪᴛɪᴠɪᴛᴀᴇ (@FerkleKalaus) | NEPTUNE. (@_moonlighqueen_)
+# Iva Vistica @IvaVistica | ησα @noastyles22 | Rambo🤑 @Rambojan0
+# Neil Briscoe @neilmbriscoe | Andrew @CrackedW_Screen | Alan Taylor-Jones @alantaylorjones
+# Kohli @Kohlberger49 | ᴘᴏꜱɪᴛɪᴠɪᴛᴀᴇ @FerkleKalaus | NEPTUNE. @_moonlighqueen_

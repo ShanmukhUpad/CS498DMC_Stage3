@@ -1,4 +1,4 @@
-# 2) Which country posted the most tweets?
+# 2. Which country posted the most tweets?
 
 import os
 from dotenv import load_dotenv
@@ -12,7 +12,7 @@ tweets = client["twitter"]["tweets"]
 
 
 def run():
-    # Count tweets per country, only geotagged tweets have one (country index)
+    # Count tweets per country
     counts = {}
     for tweet in tweets.find({"country": {"$ne": None}}, {"country": 1}):
         counts[tweet["country"]] = counts.get(tweet["country"], 0) + 1

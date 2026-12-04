@@ -1,4 +1,4 @@
-# 6) Tweet type percentages for each verified user
+# 6. Tweet type percentages for each verified user
 
 import os
 from dotenv import load_dotenv
@@ -12,7 +12,7 @@ tweets = client["twitter"]["tweets"]
 
 
 def run():
-    # Tweet counts by user and tweet type (user.verified + tweetType index)
+    # Tweet counts by user and tweet type
     counts = {}
     totals = {}
     names = {}
@@ -45,7 +45,7 @@ if __name__ == "__main__":
     finally:
         client.close()
 
-# Output (first rows of 5028 verified users):
+# Output, first rows shown:
 # Name | Screen name | Simple % | Reply % | Retweet % | Quote %
 # Madame Monsieur #VOTEMERCY #13 | @MadameMonsieur | 25.1 | 28.8 | 42.3 | 3.7
 # eurovision_rtve | @eurovision_tve | 92.4 | 0.0 | 7.0 | 0.6
