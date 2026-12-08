@@ -4,10 +4,9 @@
 
 ## Setup
 
-1. `pip install -r requirements.txt`
-2. `.env` file with `MONGO_URI=<Atlas connection string>`
-3. Atlas Network Access: add your IP
-4. Tweet files in `data/`: `Eurovision3.json` to `Eurovision10.json`
+1. `.env` file with `MONGO_URI=<Atlas connection string>`
+2. Atlas Network Access: add your IP
+3. Tweet files in `data/`: `Eurovision3.json` to `Eurovision10.json`
 
 ## Data cleaning and loading
 
