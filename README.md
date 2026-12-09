@@ -12,7 +12,7 @@
 
 ```bash
 python loader.py
-python create_indexes.py
+python create_indices.py
 ```
 
 Cleaning (`transform.py`):
