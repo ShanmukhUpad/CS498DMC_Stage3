@@ -20,7 +20,7 @@ Cleaning (`transform.py`):
 - Retweeted and quoted originals saved as their own tweets
 - Records without `id_str` or `user` skipped
 - Ids from `id_str` as 64-bit integers
-- Only query fields kept: id, time, text, reply-to id, user (id, name, screen name, verified), country, hashtags
+- Only query fields kept: id, time, text, reply-to id, user (id, name, screen name, verified), country, country code, hashtags
 - `created_at` to UTC date
 - Hashtags lowercased, duplicates removed
 - Tweet type: simple, reply, retweet, quote
