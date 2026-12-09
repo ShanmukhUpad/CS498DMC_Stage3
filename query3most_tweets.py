@@ -38,18 +38,22 @@ pipeline = [
     {"$limit": 1}
 ]
 
-try:
-    results = list(collection.aggregate(
+def run():
+    return list(collection.aggregate(
         pipeline,
         allowDiskUse=True
     ))
-    for user in results:
-        print("Most active user:")
-        print("Name:", user["name"])
-        print("Screen name:", user["screenName"])
-        print("Tweet count:", user["tweetCount"])
-finally:
-    client.close()
+
+
+if __name__ == "__main__":
+    try:
+        for user in run():
+            print("Most active user:")
+            print("Name:", user["name"])
+            print("Screen name:", user["screenName"])
+            print("Tweet count:", user["tweetCount"])
+    finally:
+        client.close()
 
 # Output:
 # Most active user:

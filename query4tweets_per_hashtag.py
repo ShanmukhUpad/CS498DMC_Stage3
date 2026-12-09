@@ -41,15 +41,18 @@ pipeline = [
     {"$limit": 100}
 ]
 
-try:
-    results = collection.aggregate(
+def run():
+    return list(collection.aggregate(
         pipeline,
         allowDiskUse=True
-    )
-    print("Top 100 hashtags:")
-    print("Rank | Hashtag | Tweets")
-    for rank, hashtag in enumerate(results, start=1):
-        print("Rank:", rank, "| Hashtag:", hashtag['_id'], "| Tweets:", hashtag['tweetCount'])
+    ))
 
-finally:
-    client.close()
+
+if __name__ == "__main__":
+    try:
+        print("Top 100 hashtags:")
+        print("Rank | Hashtag | Tweets")
+        for rank, hashtag in enumerate(run(), start=1):
+            print("Rank:", rank, "| Hashtag:", hashtag['_id'], "| Tweets:", hashtag['tweetCount'])
+    finally:
+        client.close()
