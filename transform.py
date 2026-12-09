@@ -59,6 +59,7 @@ def transform_tweet(tweet):
         },
         "inReplyToId": Int64(reply_id) if reply_id else None,
         "country": place.get("country"),
+        "countryCode": place.get("country_code"),
         "hashtags": sorted({
             h["text"].lower()
             for h in entities.get("hashtags", [])
